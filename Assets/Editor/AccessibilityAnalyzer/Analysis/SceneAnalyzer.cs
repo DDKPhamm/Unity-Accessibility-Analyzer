@@ -156,8 +156,9 @@ namespace AccessibilityAnalyzer.Analysis
                     report.AddIssue(contrastIssue);
 
                 // Line Spacing Check
+                float lineSpacing = 1.0f + (text.lineSpacing / 100f);
                 var spacingIssue = TextReadabilityAnalyzer.CheckLineSpacing(
-                    text.lineSpacing, fontSizePt, sceneName, elementName, elementPath);
+                    lineSpacing, fontSizePt, sceneName, elementName, elementPath);
                 if (spacingIssue != null)
                     report.AddIssue(spacingIssue);
             }
