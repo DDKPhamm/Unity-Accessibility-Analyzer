@@ -473,11 +473,54 @@ namespace AccessibilityAnalyzer.UI
             if (!string.IsNullOrEmpty(issue.Standard))
                 EditorGUILayout.LabelField($"Standard: {issue.Standard}", EditorStyles.miniLabel);
 
+            // Suggested fix colour for contrast issues
+            if (issue.Category == IssueCategory.ColorContrast &&
+                issue.ForegroundColor.HasValue && issue.BackgroundColor.HasValue)
+            {
+                float target = issue.RequiredValue ?? ColorContrastChecker.AA_NORMAL_TEXT_RATIO;
+                Color suggested = ColorContrastChecker.SuggestFixedForeground(
+                    issue.ForegroundColor.Value, issue.BackgroundColor.Value, target);
+
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField("Suggested fix:", GUILayout.Width(90));
+                EditorGUILayout.ColorField(GUIContent.none, suggested,
+                    false, false, false, GUILayout.Width(40));
+                EditorGUILayout.LabelField(
+                    $"{ColorContrastChecker.ColorToHex(suggested)}  " +
+                    $"(ratio: {ColorContrastChecker.CalculateContrastRatio(suggested, issue.BackgroundColor.Value):F2}:1)",
+                    EditorStyles.miniLabel);
+                EditorGUILayout.EndHorizontal();
+            }
+
             EditorGUILayout.Space(4);
 
             // Recommendation
             EditorGUILayout.LabelField("Recommendation:", EditorStyles.boldLabel);
             EditorGUILayout.LabelField(issue.Recommendation, EditorStyles.wordWrappedLabel);
+
+            EditorGUILayout.Space(4);
+
+            // Navigate to the flagged GameObject in the scene hierarchy
+            if (!string.IsNullOrEmpty(issue.ElementPath))
+            {
+                if (GUILayout.Button("Select in Scene", GUILayout.Width(120)))
+                {
+                    var obj = GameObject.Find(issue.ElementPath);
+                    if (obj != null)
+                    {
+                        Selection.activeGameObject = obj;
+                        EditorGUIUtility.PingObject(obj);
+                    }
+                    else
+                    {
+                        EditorUtility.DisplayDialog(
+                            "Object Not Found",
+                            $"Could not locate '{issue.ElementPath}' in the current scene.\n\n" +
+                            "Make sure the scene containing this issue is open.",
+                            "OK");
+                    }
+                }
+            }
 
             EditorGUILayout.EndVertical();
             EditorGUILayout.Space(2);
